@@ -1,7 +1,7 @@
 name: Compile exact Atria native runtime
 on:
   push:
-    branches: ['test/native-build-6.8']
+    branches: ['test/native-build-6.9']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify transferred native source
-        run: sha256sum -c native-source.sha256
+        run: |
+          echo 'b166f12a71736e1bbe5f909d837c181a51ed940353b7cc8be21c5ed550365904  native-69.patch.gz' | sha256sum -c -
+          gzip -dc native-69.patch.gz | git apply --unidiff-zero -
+          sha256sum -c native-source.sha256
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,7 +39,7 @@ jobs:
           sha256sum native-output/native-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Atria-6.8-native-build-only
+          name: Atria-6.9-native-build-only
           path: native-output/
           if-no-files-found: error
           retention-days: 7
