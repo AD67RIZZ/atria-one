@@ -1,5 +1,5 @@
 {
-  "version": "6.3.0",
+  "version": "6.3.1",
   "date": "2026-12-07",
-  "notes": "Live local date and time, time zones, calendar arithmetic and natural question phrasing."
+  "notes": "Device clock, flexible phrasing, selected conversation follow-ups and calendar arithmetic."
 }
