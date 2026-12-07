@@ -14,7 +14,7 @@ python3 - <<'PY'
 from pathlib import Path
 p=Path('android-build/assets/site')
 for f in p.rglob('*.html'):
-    s=f.read_text()
+    s=f.read_text().replace("connect-src 'self'","connect-src 'self' blob:")
     prefix='../' if f.parent.name=='tools' else ''
     s=s.replace('</head>',f'<script src="{prefix}export-bridge.js"></script></head>',1)
     if f.name=='index.html':
