@@ -1,0 +1,42 @@
+name: Compile exact Atria native runtime
+on:
+  push:
+    branches: ['test/native-build-6.8']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify transferred native source
+        run: sha256sum -c native-source.sha256
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Prepare Android SDK and compilation-only assets
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          cp assets/atria-brand.png android/res/drawable/atria_logo_new.png
+          gradle --no-daemon :android:assembleRelease
+      - name: Stage unsigned native build and packaging tools
+        run: |
+          set -euo pipefail
+          mkdir -p native-output/build-tools
+          cp android/build/outputs/apk/release/android-release-unsigned.apk native-output/native-release-unsigned.apk
+          cp -a /usr/local/lib/android/sdk/build-tools/35.0.0/. native-output/build-tools/
+          cp native-source.sha256 native-output/
+          sha256sum native-output/native-release-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atria-6.8-native-build-only
+          path: native-output/
+          if-no-files-found: error
+          retention-days: 7

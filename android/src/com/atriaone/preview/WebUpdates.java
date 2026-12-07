@@ -5,18 +5,19 @@ import java.net.URL;
 import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.security.MessageDigest;
+import java.security.*;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.*;
 
 final class WebUpdates {
-    static final String FEED="https://raw.githubusercontent.com/AD67RIZZ/atria-one/android-approved/";
+    static final String FEED="https://raw.githubusercontent.com/AD67RIZZ/atria-one/android-signed/";
     static final int MAX_FILE=16*1024*1024, MAX_TOTAL=96*1024*1024, MAX_FILES=4096;
-    static final String BASE_VERSION="6.2.0";
+    static final String BASE_VERSION="6.8.0";
     interface Transport { byte[] get(String path,int limit) throws Exception; }
     interface Bundled { InputStream open(String path) throws IOException; }
     static final class Remote implements Transport {
         public byte[] get(String path,int limit) throws Exception {
-            if(!path.equals("manifest.tsv")&&(!path.startsWith("site/")||!validPath(path.substring(5))))throw new IOException("Invalid update path");
+            if(!path.equals("manifest.tsv")&&!path.equals("manifest.sig")&&(!path.startsWith("site/")||!validPath(path.substring(5))))throw new IOException("Invalid update path");
             HttpsURLConnection c=(HttpsURLConnection)new URL(FEED+path).openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(8000);c.setReadTimeout(12000);
@@ -84,11 +85,16 @@ final class WebUpdates {
             return new FileInputStream(new File(dir,path));
         }
     }
-    final File root;final Bundled bundled;final Transport transport;
+    final File root;final Bundled bundled;final Transport transport;final PublicKey publisherKey;
     volatile Release active,latest;
-    WebUpdates(File root,Bundled bundled,Transport transport)throws Exception{
+    private long highWater;
+    WebUpdates(File root,Bundled bundled,Transport transport,byte[] publicDer)throws Exception{
         this.root=root;this.bundled=bundled;this.transport=transport;
+        publisherKey=KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(publicDer));
+        if(!(publisherKey instanceof java.security.interfaces.RSAPublicKey)||((java.security.interfaces.RSAPublicKey)publisherKey).getModulus().bitLength()<3072)throw new IOException("Publisher key must be RSA 3072 or stronger");
         if(!root.exists()&&!root.mkdirs())throw new IOException("Cannot create update storage");
+        File watermark=new File(root,"accepted-sequence");
+        if(watermark.isFile())try{highWater=Long.parseLong(new String(Files.readAllBytes(watermark.toPath()),StandardCharsets.US_ASCII).trim());if(highWater<0)throw new IOException("Invalid update history");}catch(NumberFormatException e){throw new IOException("Invalid update history",e);}
         List<Release> good=new ArrayList<>();
         File[] children=root.listFiles();
         if(children!=null)for(File f:children){
@@ -97,11 +103,18 @@ final class WebUpdates {
             try{Release r=verify(f);if(!f.getName().equals("r-"+r.manifest.sequence))throw new IOException("Wrong directory");good.add(r);}catch(Exception e){remove(f);}
         }
         good.sort((a,b)->Long.compare(b.manifest.sequence,a.manifest.sequence));
-        if(!good.isEmpty()){active=latest=good.get(0);for(int i=2;i<good.size();i++)remove(good.get(i).dir);}
+        if(!good.isEmpty()){active=latest=good.get(0);highWater=Math.max(highWater,latest.manifest.sequence);for(int i=2;i<good.size();i++)remove(good.get(i).dir);}
     }
-    static Release verify(File dir)throws Exception{
+    void authenticate(byte[] manifest,byte[] signature)throws Exception{
+        if(signature.length<256||signature.length>1024)throw new IOException("Invalid update signature size");
+        Signature verifier=Signature.getInstance("SHA256withRSA");
+        verifier.initVerify(publisherKey);verifier.update(manifest);
+        try{if(!verifier.verify(signature))throw new IOException("Update publisher signature rejected");}catch(SignatureException e){throw new IOException("Update publisher signature rejected",e);}
+    }
+    Release verify(File dir)throws Exception{
         byte[] raw;try(InputStream in=new FileInputStream(new File(dir,"manifest.tsv"))){raw=read(in,1024*1024);}
-        Manifest m=new Manifest(raw);
+        byte[] sig;try(InputStream in=new FileInputStream(new File(dir,"manifest.sig"))){sig=read(in,1024);}
+        authenticate(raw,sig);Manifest m=new Manifest(raw);
         for(Entry e:m.entries.values()){
             File f=new File(dir,e.path);if(!f.isFile()||f.length()!=e.size)throw new IOException("Incomplete update");
             try(InputStream in=new FileInputStream(f)){if(!hash(read(in,e.size)).equals(e.sha))throw new IOException("Corrupt update");}
@@ -118,7 +131,9 @@ final class WebUpdates {
         return null;
     }
     synchronized boolean check()throws Exception{
-        Manifest m=new Manifest(transport.get("manifest.tsv",1024*1024));
+        byte[] raw=transport.get("manifest.tsv",1024*1024),sig=transport.get("manifest.sig",1024);
+        authenticate(raw,sig);Manifest m=new Manifest(raw);
+        if(m.sequence<highWater)throw new IOException("Older update rejected by release history");
         Release previous=latest;
         if(previous!=null){
             if(m.sequence<previous.manifest.sequence||compareVersion(m.version,previous.manifest.version)<0)throw new IOException("Older update rejected");
@@ -138,10 +153,15 @@ final class WebUpdates {
                 try(FileOutputStream out=new FileOutputStream(dest)){out.write(b);out.getFD().sync();}
             }
             try(FileOutputStream out=new FileOutputStream(new File(stage,"manifest.tsv"))){out.write(m.raw);out.getFD().sync();}
+            try(FileOutputStream out=new FileOutputStream(new File(stage,"manifest.sig"))){out.write(sig);out.getFD().sync();}
             verify(stage);
             File dest=new File(root,"r-"+m.sequence);
             Files.move(stage.toPath(),dest.toPath(),StandardCopyOption.ATOMIC_MOVE);
             latest=new Release(dest,m);
+            highWater=Math.max(highWater,m.sequence);
+            File mark=new File(root,"accepted-sequence.tmp");
+            try(FileOutputStream out=new FileOutputStream(mark)){out.write(Long.toString(highWater).getBytes(StandardCharsets.US_ASCII));out.getFD().sync();}
+            Files.move(mark.toPath(),new File(root,"accepted-sequence").toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
             // Retain active code and one new release; never delete a file used by an open WebView.
             File[] children=root.listFiles();if(children!=null)for(File f:children)
                 if(f.getName().matches("r-[1-9]\\d{0,17}")&&!f.equals(dest)&&(active==null||!f.equals(active.dir))&&(previous==null||!f.equals(previous.dir)))remove(f);
