@@ -13,6 +13,6 @@ for path in ['sentinel','neuro','replay','physix','orchestra','utility']:
     assert 'Content-Security-Policy' in s and not re.search(r'<script>',s)
     for src in re.findall(r'<script src="([^"]+)"',s):
         assert (root/'tools'/src).is_file()
-assert json.loads((root/'release.json').read_text())['version']=='6.2.0'
+assert json.loads((root/'release.json').read_text())['version']=='6.3.0'
 assert json.loads((root/'manifest.webmanifest').read_text())['start_url']=='./'
 print(f'Syntax checked {len(js)} JavaScript files and verified 13 searchable tool cards.')

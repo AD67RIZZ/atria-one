@@ -35,6 +35,9 @@ try:
             frame=open_tool(name)
             expect(frame.locator('h1').first).to_be_visible()
             home()
+        actual=page.evaluate("new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())")
+        date_answer=page.evaluate("async () => await respond('What is the date today?')")
+        assert actual in date_answer[0], date_answer
         # Test the assistant through its actual chat interface.
         result=page.evaluate("async () => await respond('Solve 4(x-2)=3x+7')")
         assert 'x = 15' in result[0], result

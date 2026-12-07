@@ -21,6 +21,7 @@ jobs:
       - run: python scripts/test_backend.py
       - run: node scripts/test_reasoning.cjs
       - run: node scripts/test_extra.cjs
+      - run: node scripts/test_clock.cjs
       - run: node scripts/test_knowledge.cjs
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
