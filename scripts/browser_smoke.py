@@ -163,6 +163,7 @@ try:
         assert page.evaluate("localStorage.getItem('atria-hub-v3-messages')") is None
         home()
         frame=open_tool('Calculator')
+        expect(page.locator('#toolTitle')).to_have_text('Calculator')
         frame.get_by_label('Calculation').fill('sqrt(144)+2^5')
         frame.get_by_role('button',name='Calculate',exact=True).click()
         expect(frame.locator('#out')).to_have_text('44')
