@@ -2,15 +2,41 @@ name: Check Atria updates
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'upgrade/compact-secure-v6']
 permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python scripts/check_updates.py
+      - run: python scripts/test_v6.py
+      - run: python scripts/test_backend.py
+      - run: node scripts/test_reasoning.cjs
+      - run: node scripts/test_extra.cjs
+      - run: node scripts/test_clock.cjs
+      - run: node scripts/test_dialogue.cjs
+      - run: node scripts/test_knowledge.cjs
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/browser_smoke.py
+  publish_android_updates:
+    needs: validate
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/upgrade/compact-secure-v6')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: atria-approved-updates
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish reviewed and tested snapshot for Android
+        run: bash scripts/publish_android_web.sh

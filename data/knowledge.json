@@ -1,1 +1,174 @@
-{"format":"atria-knowledge-update-v1","updated":"2026-12-07","entries":[]}
+{
+  "format": "atria-knowledge-update-v1",
+  "updated": "2026-12-07",
+  "entries": [
+    {
+      "title": "Quadratic equations",
+      "keywords": "algebra discriminant roots quadratic formula solutions x squared",
+      "body": "A quadratic equation can be written as ax² + bx + c = 0, with a not zero. Its roots are (-b ± √(b² - 4ac))/(2a). The discriminant tells us whether there are two different real roots, one repeated real root, or two complex roots. Atria's local algebra solver calculates these roots for supported equations.",
+      "source": "https://openstax.org/books/college-algebra-2e/pages/2-5-quadratic-equations",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Median and mean",
+      "keywords": "statistics average outliers middle data compare mean median",
+      "body": "The arithmetic mean is the sum divided by the number of observations. The median is the middle of sorted data, or the average of the two middle values if the number of observations is even. Very large or small outliers can pull the mean away from the typical value; the median is less sensitive to them.",
+      "source": "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Standard deviation",
+      "keywords": "statistics variance spread dispersion sample population",
+      "body": "Standard deviation describes how spread out values are around their mean. Population variance averages squared deviations, and population standard deviation is its square root. For a sample estimate, the usual sample variance uses n−1 instead of n in the denominator. Atria's statistics calculator reports the population version.",
+      "source": "https://openstax.org/books/introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Ohm's law",
+      "keywords": "electricity voltage current resistance ideal resistor circuit",
+      "body": "For an ideal ohmic resistor, voltage equals current multiplied by resistance: V = IR. If resistance is constant, doubling voltage doubles current. Current is measured in amperes, voltage in volts, and resistance in ohms. Not all devices have a constant resistance.",
+      "source": "https://openstax.org/books/college-physics-2e/pages/20-2-ohms-law-resistance-and-simple-circuits",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Newton's second law",
+      "keywords": "force mass acceleration net external force motion",
+      "body": "For constant mass in classical mechanics, the net force on a body equals mass times acceleration. A larger net force causes a larger acceleration for the same mass. Equal and opposite forces acting on the same object produce zero net force. Zero net force means constant velocity, not necessarily zero velocity.",
+      "source": "https://openstax.org/books/college-physics-2e/pages/4-3-newtons-second-law-of-motion-concept-of-a-system",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Kinetic energy",
+      "keywords": "physics motion speed mass work energy squared",
+      "body": "The kinetic energy of a moving object is half its mass multiplied by the square of its speed: KE = ½mv². With mass fixed, doubling speed quadruples kinetic energy. The net work on the object equals its change in kinetic energy under the classical work-energy theorem.",
+      "source": "https://openstax.org/books/college-physics-2e/pages/7-section-summary",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Average speed",
+      "keywords": "distance time speed travel motion velocity",
+      "body": "Average speed is total distance traveled divided by the total elapsed time. Include stops when calculating the average over an entire trip. Average velocity is displacement divided by time and can be zero after a round trip even when average speed is positive.",
+      "source": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Refraction",
+      "keywords": "light bends glass water optics refractive index snell law",
+      "body": "Refraction happens when light changes direction while passing between materials in which its speed differs. Snell's law relates the refractive indices and the angles measured from the normal: n₁ sin θ₁ = n₂ sin θ₂. Light going into a larger refractive index generally bends toward the normal unless it enters perpendicular to the boundary.",
+      "source": "https://openstax.org/books/college-physics-2e/pages/25-section-summary",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Photosynthesis",
+      "keywords": "plants sunlight chlorophyll chloroplast oxygen glucose carbon dioxide water",
+      "body": "Photosynthesis converts light energy into chemical energy. In plants, chloroplasts capture light and support reactions that use carbon dioxide to build carbohydrates. Oxygen is released when water is split in the light reactions. The Calvin cycle uses energy carriers from those light reactions to build carbon-based molecules.",
+      "source": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Cellular respiration",
+      "keywords": "biology respiration glucose oxygen ATP energy cells",
+      "body": "Cellular respiration releases usable energy from nutrients such as glucose through metabolic pathways. Cells transfer some of that energy to ATP, which supports cell activities. Aerobic respiration uses oxygen; other energy-producing pathways can operate without it.",
+      "source": "https://openstax.org/books/biology-2e/pages/7-introduction",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Mitosis",
+      "keywords": "biology cell division daughter cells nucleus chromosomes growth repair",
+      "body": "Mitosis separates duplicated chromosomes into two nuclei. Cytokinesis divides the cytoplasm, normally producing two daughter cells. DNA replication occurs before mitosis, during interphase. The process supports growth and replacement of cells.",
+      "source": "https://openstax.org/books/biology-2e/pages/10-2-the-cell-cycle",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Meiosis",
+      "keywords": "biology cell division gametes chromosomes sexual reproduction variation",
+      "body": "Meiosis involves two divisions after one round of DNA replication. It reduces chromosome number by half and can generate genetic variation through crossing over and the assortment of chromosomes. In many sexually reproducing organisms, the resulting haploid cells contribute to reproduction.",
+      "source": "https://openstax.org/books/biology-2e/pages/11-1-the-process-of-meiosis",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Balancing chemical equations",
+      "keywords": "chemistry atoms conservation mass reactants products coefficients subscripts",
+      "body": "Balance a chemical equation by adjusting coefficients before chemical formulas so each element has the same number of atoms on both sides. Do not change subscripts inside formulas to force a balance because that changes the substance represented. Use the simplest whole-number ratio of coefficients.",
+      "source": "https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Mole and molar mass",
+      "keywords": "chemistry amount of substance mol particles grams per mole avogadro",
+      "body": "One mole contains exactly 6.02214076 × 10²³ specified entities. Molar mass is mass per mole, often in grams per mole. To find the number of moles from a mass in grams, divide the mass by the molar mass in g/mol.",
+      "source": "https://openstax.org/books/chemistry-2e/pages/3-1-formula-mass-and-the-mole-concept",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Earth's seasons",
+      "keywords": "astronomy summer winter axial tilt sun distance hemisphere seasons",
+      "body": "Earth's seasons result mainly from the tilt of its rotational axis. During summer in one hemisphere, sunlight reaches that hemisphere at a more direct angle and days are longer. The other hemisphere experiences winter. Earth's distance from the Sun is not the main cause of the seasons.",
+      "source": "https://spaceplace.nasa.gov/seasons/en/",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Moon phases",
+      "keywords": "astronomy moon shape illumination new moon full moon lunar cycle",
+      "body": "The Sun illuminates about half of the Moon at any ordinary point in its orbit. As the Moon travels around Earth, we see different amounts of its illuminated half. This produces the familiar phases. A cycle from one new moon to the next takes about 29.5 days; ordinary phases are not Earth's shadow.",
+      "source": "https://science.nasa.gov/moon/top-moon-questions/",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Why the sky is blue",
+      "keywords": "atmosphere sky blue color sunlight wavelength scattering rayleigh sunset",
+      "body": "Air molecules scatter shorter wavelengths of visible sunlight more strongly than longer wavelengths. This spreads blue light across the sky. Near sunset, sunlight travels through more atmosphere, so more shorter-wavelength light is scattered away from the direct beam and reds and oranges become prominent.",
+      "source": "https://spaceplace.nasa.gov/blue-sky/en/",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Water cycle",
+      "keywords": "geography evaporation condensation precipitation runoff infiltration groundwater clouds",
+      "body": "Water moves continuously between the atmosphere, land and oceans. Evaporation and plant transpiration add water vapor to the air. Cooling vapor can condense into droplets, forming clouds. Precipitation returns water to the surface, where runoff and infiltration move it into rivers, groundwater and other stores.",
+      "source": "https://www.usgs.gov/water-science-school/water-cycle",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Mauryan Empire",
+      "keywords": "history ancient india chandragupta maurya ashoka edicts pillars buddhism",
+      "body": "The Mauryan Empire united much of the Indian subcontinent in antiquity. Chandragupta Maurya founded the dynasty, and Ashoka came to power around 268 BCE. Ashoka's inscriptions on rocks and pillars communicated principles of moral conduct and governance across his empire. These inscriptions are important historical evidence.",
+      "source": "https://openstax.org/books/world-history-volume-1/pages/5-4-vedic-india-to-the-fall-of-the-maurya-empire",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "HTTP and HTTPS",
+      "keywords": "internet web request response tls encryption websites protocol",
+      "body": "HTTP is a protocol used to exchange requests and responses on the web. HTTPS uses HTTP over a protected TLS connection. That protects information in transit and helps authenticate the server, but does not guarantee a site's content or operator is trustworthy.",
+      "source": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "JavaScript functions",
+      "keywords": "programming reusable blocks parameter argument return function scope",
+      "body": "A function is a reusable block of code. Parameters are the named inputs in its definition; arguments are the actual values supplied when calling it. A return statement sends a result back to the caller. Functions can reduce repetition and make programs easier to test.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "JavaScript arrays",
+      "keywords": "programming lists array index map filter reduce iteration data",
+      "body": "An array stores an ordered collection of values. JavaScript arrays use zero-based indices. The map method creates a new array by transforming each item; filter selects items that pass a test; reduce combines items using an accumulator. These methods help process collections without manually writing repeated indexing code.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Phishing",
+      "keywords": "scams cybersecurity suspicious text email fake login link identity verification",
+      "body": "Phishing uses deceptive messages to trick people into revealing information or opening harmful links. Unexpected requests for credentials or payment and urgent threats are warning signs. Avoid clicking the message's link; instead contact the organization through a website or phone number you already know is genuine. Report suspicious messages.",
+      "source": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
+      "verified": "2026-12-07"
+    },
+    {
+      "title": "Temperature conversion",
+      "keywords": "celsius fahrenheit kelvin degrees conversion thermal temperature",
+      "body": "To convert Celsius to Fahrenheit, multiply by 1.8 and add 32. For Fahrenheit to Celsius, subtract 32 and divide by 1.8. Kelvin equals Celsius plus 273.15. The Kelvin scale begins at absolute zero.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature",
+      "verified": "2026-12-07"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+// Atria local evidence retrieval. No language-model API.
+const AtriaKnowledge=(function createKnowledge(){
+ const stop=new Set('a an the of to for in on at from by as is are was were be been being do does did can could would should will what which who why when where how explain describe define tell me about please give find show difference between compare versus vs and or it its they them their this that these those i my you your want need know understand work works help thing things actually basically more simple simply example examples main important key points information meaning mean by using used based according'.split(' '));
+ const stem=w=>w.length>5&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>4&&w.endsWith('s')&&!/(ss|ics|ous|is|us)$/.test(w)?w.slice(0,-1):w;
+ const tokens=s=>[...new Set((String(s).toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[]).map(stem).filter(w=>w.length>1&&!stop.has(w)))];
+ const norm=s=>tokens(s).join(' ');
+ function rank(q,records){const qt=tokens(q);if(!qt.length||qt.length>30)return [];const all=records.map(r=>({r,t:new Set(tokens(r.title)),k:new Set(tokens(r.keywords||'')),b:new Set(tokens(r.body)),norm:norm(r.title)}));const df=new Map(qt.map(w=>[w,all.reduce((n,x)=>n+Number(x.t.has(w)||x.k.has(w)||x.b.has(w)),0)]));let denom=qt.reduce((n,w)=>n+Math.log(1+(all.length+1)/(1+(df.get(w)||0))),0);return all.map(x=>{let hit=0,score=0,n=0,title=0;for(const w of qt){let weight=Math.log(1+(all.length+1)/(1+(df.get(w)||0)));let v=x.t.has(w)?4:x.k.has(w)?2.2:x.b.has(w)?1:0;if(v){hit+=weight;n++;score+=v*weight;if(x.t.has(w))title++}}const exact=x.norm&&x.norm===norm(q);const phrase=x.norm&&(' '+norm(q)+' ').includes(' '+x.norm+' ');return {r:x.r,n,score:score/denom+(exact?3:phrase?1.3:0)+(x.r.source?.startsWith('https://')?.12:0),coverage:hit/denom,title,exact,phrase}}).filter(x=>x.exact||x.n>=Math.min(qt.length,Math.max(1,Math.ceil(qt.length*.5)))&&x.coverage>=.48&&(x.title>0||x.n>=2||qt.length===1&&x.score>=2)).sort((a,b)=>b.score-a.score);}
+ function retrieve(q,records){if(/\b(today|yesterday|tomorrow|latest|right now|this week|current president|current price|live score)\b/i.test(q))return [];
+ const compare=String(q).match(/^(?:what(?:'s| is) (?:the )?)?(?:difference between|compare)\s+(.+?)\s+(?:and|with|versus|vs\.?)\s+(.+?)[?.!]*$/i);if(compare){const a=rank(compare[1],records)[0],b=rank(compare[2],records)[0];if(a&&b&&a.r.title!==b.r.title)return [a.r,b.r];}
+ const ranked=rank(q,records);if(!ranked.length)return [];const top=ranked[0];if(top.exact||top.phrase&&top.score>2.5)return [top.r];return ranked.filter(x=>x.score>=top.score*.8).slice(0,2).map(x=>x.r);}
+ function format(hits){return hits.map(r=>r.title+'\n'+r.body+'\nSource: '+r.source).join('\n\n')+'\n\nFrom Atria’s saved knowledge library. Not a live web search.'}
+ return {retrieve,format};
+})();
+if(typeof module!=='undefined')module.exports=AtriaKnowledge;
