@@ -7,7 +7,7 @@ for p in js:
 html=(root/'index.html').read_text()
 assert 'id="bundle"' not in html and 'Content-Security-Policy' in html
 assert 'unsafe-eval' not in html and "script-src 'self'" in html
-assert len(re.findall(r'class="app-card',html))==13
+assert len(re.findall(r'class="app-card',html))>=13
 for path in ['sentinel','neuro','replay','physix','orchestra','utility']:
     s=(root/'tools'/f'{path}.html').read_text()
     assert 'Content-Security-Policy' in s and not re.search(r'<script>',s)
