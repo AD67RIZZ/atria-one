@@ -1,0 +1,26 @@
+name: Build Android preview
+on:
+  push:
+    branches: ['test/android-6.2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build and verify APK
+        run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atria-One-6.2-Preview
+          path: android-build/Atria-One-6.2-Preview.apk
+          if-no-files-found: error
+          retention-days: 14
