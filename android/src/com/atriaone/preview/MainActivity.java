@@ -1,4 +1,4 @@
-package com.atriaone.preview;
+package com.atriaone.syncpreview;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -15,11 +15,18 @@ public final class MainActivity extends Activity {
   private WebView web;
   private ValueCallback<Uri[]> upload;
   private byte[] pendingExport;
+  private WebUpdates updates;
+  private boolean checking=false;
+  private long lastCheck=0;
+  private String updateStatus="Checking approved updates…";
+  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+  private final Runnable periodic=new Runnable(){public void run(){checkUpdates(false);handler.postDelayed(this,30*60*1000);}};
   private static boolean local(Uri u){return "https".equals(u.getScheme())&&HOST.equals(u.getHost())&&u.getPort()==-1;}
   private WebResourceResponse reject(){return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(new byte[0]));}
   @Override public void onCreate(Bundle state){
     super.onCreate(state);
     getWindow().setStatusBarColor(Color.rgb(12,21,22));getWindow().setNavigationBarColor(Color.rgb(12,21,22));
+    try{updates=new WebUpdates(new File(getFilesDir(),"atria-web"),p->getAssets().open("site/"+p),new WebUpdates.Remote());}catch(Exception e){updateStatus="Update storage unavailable. Built-in tools still work.";}
     web=new WebView(this);web.setBackgroundColor(Color.rgb(12,21,22));setContentView(web);
     WebView.setWebContentsDebuggingEnabled(false);
     WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
@@ -40,9 +47,10 @@ public final class MainActivity extends Activity {
         try{
           String type=p.endsWith(".html")?"text/html":p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":p.endsWith(".json")||p.endsWith(".webmanifest")?"application/json":p.endsWith(".svg")?"image/svg+xml":p.endsWith(".png")?"image/png":"application/octet-stream";
           Map<String,String> headers=new HashMap<>();headers.put("X-Content-Type-Options","nosniff");headers.put("Cache-Control","no-store");
-          return new WebResourceResponse(type,"UTF-8",200,"OK",headers,getAssets().open("site/"+p));
+          return new WebResourceResponse(type,"UTF-8",200,"OK",headers,updates==null?getAssets().open("site/"+p):updates.open(p));
         }catch(IOException e){return reject();}
       }
+      @Override public void onPageFinished(WebView v,String url){super.onPageFinished(v,url);if(url.equals("https://"+HOST+"/index.html"))showUpdateStatus();}
       @Override public void onReceivedSslError(WebView v,SslErrorHandler h,android.net.http.SslError e){h.cancel();}
     });
     web.setWebChromeClient(new WebChromeClient(){
@@ -55,7 +63,13 @@ public final class MainActivity extends Activity {
     });
     web.loadUrl("https://"+HOST+"/index.html");
   }
+  private void showUpdateStatus(){if(web!=null)web.evaluateJavascript("window.atriaNativeStatus&&window.atriaNativeStatus("+org.json.JSONObject.quote(updateStatus)+","+(updates!=null&&updates.pending())+")",null);}
+  private void checkUpdates(boolean manual){if(updates==null||checking)return;long now=android.os.SystemClock.elapsedRealtime();if(!manual&&lastCheck!=0&&now-lastCheck<60000){showUpdateStatus();return;}checking=true;lastCheck=now;updateStatus="Checking approved updates…";showUpdateStatus();new Thread(()->{String status;try{boolean changed=updates.check();status=(changed||updates.pending())?"Approved update "+updates.version()+" downloaded. Knowledge refreshed; save work and load the new version.":"Up to date · "+updates.version();}catch(Exception e){status="No update applied. Existing tools and knowledge are safe offline.";}final String next=status;runOnUiThread(()->{checking=false;updateStatus=next;showUpdateStatus();});},"atria-update").start();}
+  @Override protected void onResume(){super.onResume();handler.removeCallbacks(periodic);checkUpdates(false);handler.postDelayed(periodic,30*60*1000);}
+  @Override protected void onPause(){handler.removeCallbacks(periodic);super.onPause();}
   public final class ExportBridge {
+    @JavascriptInterface public void checkUpdates(){runOnUiThread(()->MainActivity.this.checkUpdates(true));}
+    @JavascriptInterface public void applyUpdate(){runOnUiThread(()->{if(updates!=null&&updates.pending()){updates.activate();updateStatus="Updated · "+updates.version();web.loadUrl("https://"+HOST+"/index.html");}});}
     @JavascriptInterface public void save(String name,String mime,String data){
       if(name==null||mime==null||data==null||data.length()>46_000_000)return;
       final String safe=name.replaceAll("[^A-Za-z0-9._ -]","_").replaceFirst("^\\.+","");
@@ -76,5 +90,5 @@ public final class MainActivity extends Activity {
     }else if(request==102){byte[] bytes=pendingExport;pendingExport=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&bytes!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"w")){if(out==null)throw new IOException();out.write(bytes);Toast.makeText(this,"Export saved.",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"Could not save export.",Toast.LENGTH_LONG).show();}}}
   }
   @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("(()=>{if(typeof active!=='undefined'&&active!=='launch'){show('launch');return true}return false})()",v->{if(!"true".equals(v))finish();});else super.onBackPressed();}
-  @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("AtriaAndroid");web.destroy();web=null;}super.onDestroy();}
+  @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("AtriaAndroid");web.destroy();web=null;}handler.removeCallbacks(periodic);super.onDestroy();}
 }
