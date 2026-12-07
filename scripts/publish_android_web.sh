@@ -4,9 +4,11 @@ cd "$(dirname "$0")/.."
 src="$(git rev-parse HEAD)"
 channel=android-approved
 # Never publish a stale main build. Test bootstrap is explicitly limited to the preview branch.
-if [ "$GITHUB_REF" = refs/heads/main ]; then
-  [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$src" ] || { echo "New main commit exists; skipping stale publication"; exit 0; }
-elif [ "$GITHUB_REF" != refs/heads/test/android-6.2 ]; then
+if [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_REF" = refs/heads/upgrade/compact-secure-v6 ]; then
+  [ "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$src" ] || { echo "New source commit exists; skipping stale publication"; exit 0; }
+elif [ "$GITHUB_REF" = refs/heads/test/android-6.2 ]; then
+  if git ls-remote --exit-code origin "refs/heads/$channel" >/dev/null; then echo "Bootstrap already published"; exit 0; fi
+else
   echo "Publication rejected for unapproved branch"; exit 1
 fi
 tmp="$(mktemp -d)"
@@ -43,6 +45,12 @@ cd "$tmp/channel"
 if [ -f manifest.tsv ]; then
   previous="$(awk -F '\t' '$1=="sequence"{print $2}' manifest.tsv)"
   if [ "$previous" -ge "$GITHUB_RUN_ID" ]; then echo "A newer update is already published"; exit 0; fi
+  python3 - "$tmp/manifest.tsv" manifest.tsv <<'PY'
+import sys
+from pathlib import Path
+version=lambda p: tuple(map(int,Path(p).read_text().splitlines()[1].split("\t")[1].split(".")))
+if version(sys.argv[1]) < version(sys.argv[2]): raise SystemExit("Rejecting an older app version")
+PY
 fi
 git rm -rf --ignore-unmatch .
 cp -r "$tmp/site" .
