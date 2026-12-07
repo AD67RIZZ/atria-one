@@ -1,7 +1,7 @@
 name: Compile exact Atria native runtime
 on:
   push:
-    branches: ['test/native-build-7.0']
+    branches: ['test/v7-persistence']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,9 @@ jobs:
           sha256sum -c native-source.sha256
           python3 scripts/native-v7.py
           sha256sum -c native-v7.sha256
+          echo 'b8553bc4f5b63f85f5b433cfee101b870885ec71fd0e0ebc9e6d09ccaaab040f  v7-persist.patch.gz' | sha256sum -c -
+          gzip -dc v7-persist.patch.gz | git apply --unidiff-zero -
+          sha256sum -c v7-persist.sha256
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,11 +40,11 @@ jobs:
           mkdir -p native-output/build-tools
           cp android/build/outputs/apk/release/android-release-unsigned.apk native-output/native-release-unsigned.apk
           cp -a /usr/local/lib/android/sdk/build-tools/35.0.0/. native-output/build-tools/
-          cp native-v7.sha256 native-output/
+          cp v7-persist.sha256 native-output/
           sha256sum native-output/native-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Atria-7.0-native-build-only
+          name: Atria-V7-persistence-native
           path: native-output/
           if-no-files-found: error
           retention-days: 7
