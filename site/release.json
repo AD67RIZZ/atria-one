@@ -1,5 +1,5 @@
 {
-  "version": "6.2.0",
+  "version": "6.3.0",
   "date": "2026-12-07",
-  "notes": "Pre-release polish: navigation, accessibility, privacy controls, reliability improvements across all core apps and utilities, expanded reasoning."
+  "notes": "Live local date and time, time zones, calendar arithmetic and natural question phrasing."
 }
