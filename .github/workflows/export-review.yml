@@ -1,0 +1,29 @@
+name: Export Atria review bundle
+on:
+  push:
+    branches: ['export/review-6.3.1']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive exact development and Android sources
+        run: |
+          set -euo pipefail
+          mkdir -p review/web-source review/android-source
+          git archive 5a79cc8eb5a972cb51d8471f8ae8d6975a940157 | tar -x -C review/web-source
+          git archive 956ce7baea223e2ff54fd46b437d7610a7dbd3c5 | tar -x -C review/android-source
+          printf '%s\n' 'Web development source: 5a79cc8eb5a972cb51d8471f8ae8d6975a940157' 'Android sync preview source: 956ce7baea223e2ff54fd46b437d7610a7dbd3c5' 'Android source is the older build baseline; integrate carefully rather than overwrite the newer web source.' 'This archive contains source code, not a new APK. No production signing key is included.' > review/START-HERE.txt
+          find review -type f | sort
+          (cd review && zip -q -r ../Atria-One-6.3.1-Final-Review.zip .)
+          unzip -t Atria-One-6.3.1-Final-Review.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atria-One-6.3.1-Final-Review
+          path: Atria-One-6.3.1-Final-Review.zip
+          if-no-files-found: error
+          retention-days: 14
