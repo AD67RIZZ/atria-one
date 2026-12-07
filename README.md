@@ -10,3 +10,8 @@ Use a pull request to update `data/knowledge.json`. Format: `{ "format": "atria-
 
 ## Weekly tools review
 Create a separate branch and pull request for genuine tool improvements; test behavior and compatibility before merging. Never delete users' saved data. App changes require editing actual code, not merely changing a catalog number. Protect main with required review/checks where supported. No automatic merging or publishing is configured by this package. Git history permits rollback after a bad update. The web app reads the latest published knowledge on opening and offers a manual refresh. No background work or live model is provided by Pages.
+
+## Version 6
+Install the website from a supported browser. Previously opened tools are cached; tools not yet opened need internet. Nine lightweight utilities join the original five. Knowledge is checked on open, reconnection, foreground return and periodically; validated data is cached separately. Code and tool files are updated via HTTPS; reload after saving work when a new release is shown. No native APK yet. 
+
+Security: public client code is visible, not secret. Do not place keys or private user information in this repo. Only merge reviewed changes, enable GitHub 2FA, restrict main branch writes with repository rules where available, and keep private server code and credentials separate. CSP blocks external scripts and inline script execution; no third-party script dependencies. Data validation is not digital signature verification. Local storage is not encryption. Use a separate release cache name and update release.json for each release. 
