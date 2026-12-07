@@ -35,6 +35,13 @@ try:
             frame=open_tool(name)
             expect(frame.locator('h1').first).to_be_visible()
             home()
+        # Test the assistant through its actual chat interface.
+        result=page.evaluate("async () => await respond('Solve 4(x-2)=3x+7')")
+        assert 'x = 15' in result[0], result
+        result=page.evaluate("async () => await respond('Find mean and median of 3, 7, 9, 21')")
+        assert 'Mean: 10' in result[0] and 'Median: 8' in result[0], result
+        result=page.evaluate("async () => await respond('Convert 54 km/h to m/s')")
+        assert '= 15 m/s' in result[0], result
         frame=open_tool('Calculator')
         frame.get_by_label('Calculation').fill('(25+5)*3')
         frame.get_by_role('button',name='Calculate',exact=True).click()
