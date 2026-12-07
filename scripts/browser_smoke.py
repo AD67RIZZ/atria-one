@@ -171,7 +171,7 @@ try:
         page.locator('#toolBack').click()
         page.locator('#clearSearch').click()
         page.locator('#catalogFilters').get_by_role('button',name='Pinned',exact=True).click()
-        expect(page.locator('#matchCount')).to_have_text('1 tools')
+        expect(page.locator('#matchCount')).to_have_text('1 tool')
         expect(page.locator('.app-card[data-view="calculator"]')).to_be_visible()
         page.locator('#clearSearch').click()
         page.set_viewport_size({'width':390,'height':844})
