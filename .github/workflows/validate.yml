@@ -25,3 +25,16 @@ jobs:
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/browser_smoke.py
+  publish_android_updates:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: atria-approved-updates
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish tested main snapshot for Android
+        run: bash scripts/publish_android_web.sh
