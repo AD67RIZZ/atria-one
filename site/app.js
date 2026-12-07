@@ -111,18 +111,19 @@ async function checkKnowledgeUpdates(){
 }
 $('checkKnowledgeUpdates').onclick=checkKnowledgeUpdates;
 const release='6.2.0';
-async function checkRelease(){
+async function checkRelease(){if(window.AtriaAndroid){AtriaAndroid.checkUpdates();return;}
  try{const r=await fetch(new URL('release.json',location.href),{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(8000)});const data=JSON.parse(await readLimited(r,2048));
  if(/^\d+\.\d+\.\d+$/.test(data.version)&&data.version!==release)$('newRelease').hidden=false;
  }catch{}
 }
-$('reloadRelease').onclick=()=>location.reload();
+$('reloadRelease').onclick=()=>{if(confirm('Save your work before applying the downloaded update. Reload now?'))AtriaAndroid.applyUpdate();};
 $('refreshAll').onclick=()=>{checkKnowledgeUpdates();checkRelease()};
 (async()=>{await loadSavedKnowledge();await checkKnowledgeUpdates();await checkRelease();})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastChecked>60000){checkKnowledgeUpdates();checkRelease()}});
 window.addEventListener('online',()=>{checkKnowledgeUpdates();checkRelease()});
 setInterval(()=>{if(!document.hidden){checkKnowledgeUpdates();checkRelease()}},30*60*1000);
-if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').then(()=>{$('offlineState').textContent='Offline support enabled. Open a tool online once to save it.'}).catch(()=>{$('offlineState').textContent='Offline support unavailable in this browser.'});
+$('offlineState').textContent='Android: built-in tools work offline. Checking approved updates…';
+window.atriaNativeStatus=(message,ready)=>{ $('offlineState').textContent=message; $('newRelease').hidden=!ready; if(ready)checkKnowledgeUpdates(); };
 let installEvent=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installAtria').hidden=false});
 $('installAtria').onclick=async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$('installAtria').hidden=true}};

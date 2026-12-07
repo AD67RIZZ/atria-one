@@ -1,2 +1,0 @@
-# Sync preview
-This APK uses the fixed HTTPS android-approved GitHub channel, SHA-256 file integrity, bounded downloads and atomic offline snapshots. Updates never install Android bytecode or APKs. Knowledge is refreshed on completed update; app code applies after reload or next launch. Public GitHub HTTPS and repository write access are the trust root, not an independently signed manifest. No production signing key is configured. This package coexists with the previous preview. Native compatibility remains to be tested.
