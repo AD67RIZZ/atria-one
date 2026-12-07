@@ -31,7 +31,7 @@ f.write_text(s)
 PY
 "$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest android/AndroidManifest.xml -A "$OUT/assets" -o "$OUT/unsigned.apk" "$OUT/res.zip"
-javac -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" android/src/com/atriaone/preview/MainActivity.java
+javac -source 8 -target 8 -classpath "$JAR" -d "$OUT/classes" android/src/com/atriaone/preview/MainActivity.java
 "$BT/d8" --min-api 26 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT/dex" && zip -q -j "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
