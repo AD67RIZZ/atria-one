@@ -20,7 +20,7 @@ SITES = {
 HOSTS = {urlsplit(u).hostname for _, u in SITES.values()}
 MODEL_BASE = "http://127.0.0.1:11434"
 MAX_REQUEST = 200_000
-STATIC_FILES = {"index.html", "app.js", "clock.js", "reasoning.js", "extra-reasoning.js", "knowledge.js",
+STATIC_FILES = {"index.html", "app.js", "clock.js", "dialogue.js", "reasoning.js", "extra-reasoning.js", "knowledge.js",
                 "polish.css", "icon.svg", "manifest.webmanifest", "sw.js", "release.json"}
 APP_IDS = {"sentinel", "neuro", "replay", "physix", "orchestra"}
 

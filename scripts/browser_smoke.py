@@ -38,6 +38,10 @@ try:
         actual=page.evaluate("new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())")
         date_answer=page.evaluate("async () => await respond('What is the date today?')")
         assert actual in date_answer[0], date_answer
+        a=page.evaluate("async () => await respond('What is 12 multiplied by 7?')")
+        assert '84' in a[0], a
+        a=page.evaluate("async () => await respond('multiply it by 2')")
+        assert '168' in a[0], a
         # Test the assistant through its actual chat interface.
         result=page.evaluate("async () => await respond('Solve 4(x-2)=3x+7')")
         assert 'x = 15' in result[0], result
