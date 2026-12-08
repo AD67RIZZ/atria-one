@@ -2,7 +2,7 @@ name: Build corrected Atria One V7 APK
 on:
   push:
     branches: [build/atria-v7-corrected]
-    paths: [Atria-One-V7-Corrected-Source.zip]
+    paths: [Atria-One-V7-Corrected-Source.zip, .github/workflows/build-corrected-v7.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,9 +23,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Install Android SDK components
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          sdkmanager --version
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
       - name: Verify catalog and AI setup
         working-directory: ${{ runner.temp }}/atria-v7/Atria-One-V7
         run: |
