@@ -2,7 +2,7 @@ name: Build corrected Atria One V7 APK
 on:
   push:
     branches: [build/atria-v7-corrected]
-    paths: [Atria-One-V7-Corrected-Source.zip, .github/workflows/build-corrected-v7.yml, apply-v7-download-repair.py, apply-v7-quality-fixes.py]
+    paths: [Atria-One-V7-Corrected-Source.zip, .github/workflows/build-corrected-v7.yml, apply-v7-download-repair.py, apply-v7-quality-fixes.py, apply-v7-cdn-fix.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 apply-v7-download-repair.py "$RUNNER_TEMP/atria-v7/Atria-One-V7"
           python3 apply-v7-quality-fixes.py "$RUNNER_TEMP/atria-v7/Atria-One-V7"
+          python3 apply-v7-cdn-fix.py "$RUNNER_TEMP/atria-v7/Atria-One-V7"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -47,6 +48,8 @@ jobs:
           mkdir -p /tmp/atria-download-tests
           javac -d /tmp/atria-download-tests android/src/com/atriaone/preview/ModelDownload.java android/test/ModelDownloadTest.java
           java -cp /tmp/atria-download-tests com.atriaone.syncpreview.ModelDownloadTest
+          javac -cp /tmp/atria-download-tests -d /tmp/atria-download-tests android/test/ModelDownloadLiveTest.java
+          java -cp /tmp/atria-download-tests com.atriaone.syncpreview.ModelDownloadLiveTest
       - name: Compile and verify APK
         working-directory: ${{ runner.temp }}/atria-v7/Atria-One-V7
         env:
@@ -59,7 +62,7 @@ jobs:
           sha256sum Atria-One-V7.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Atria-One-V7-Quality-Fix-APK
+          name: Atria-One-V7-CDN-Fix-APK
           path: ${{ runner.temp }}/atria-output/
           if-no-files-found: error
           retention-days: 14
